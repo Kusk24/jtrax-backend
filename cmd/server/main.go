@@ -91,9 +91,9 @@ func newHTTPServer(addr string, handler http.Handler) *http.Server {
 	}
 }
 
-// seed loads the development dataset. A local file database seeds itself so a
-// fresh clone has usable data; a remote one must opt in with JTRAX_SEED=1,
-// because seeding publishes accounts on a URL the internet can reach.
+// seed loads the development dataset, and only when JTRAX_SEED=1. That holds
+// for a local file too: production runs on one, and an emptied production
+// database used to refill itself with demo accounts on the next boot.
 //
 // JTRAX_SEED_PASSWORD sets the shared password for those accounts and is
 // required when seeding a remote database — db.DevPassword is in the
@@ -158,14 +158,13 @@ func importRoster(d *sql.DB) error {
 }
 
 // seedConfig decides whether to seed and with which password. Split out from
-// seed so the remote-safety rules can be tested without a database.
+// seed so the opt-in and remote-safety rules can be tested without a database.
 func seedConfig(dsn, flag, password string) (run bool, pw string, err error) {
-	remote := strings.HasPrefix(dsn, "libsql://") || strings.HasPrefix(dsn, "https://")
-	if remote && flag != "1" {
+	if flag != "1" {
 		return false, "", nil
 	}
 	if password == "" {
-		if remote {
+		if strings.HasPrefix(dsn, "libsql://") || strings.HasPrefix(dsn, "https://") {
 			return false, "", fmt.Errorf("JTRAX_SEED_PASSWORD is required when seeding a remote database")
 		}
 		password = db.DevPassword
