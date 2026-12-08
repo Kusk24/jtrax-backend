@@ -4,10 +4,10 @@ JTrax is the Go API for the chess school's admin, family, and student applicatio
 
 ## Run locally
 
-Install Go 1.26 or later. From the repository root, start the API on the port the local portals expect.
+Install Go 1.26 or later. From the repository root, start the API on the port the local portals expect, with demo data.
 
 ```sh
-PORT=8790 go run ./cmd/server
+PORT=8790 JTRAX_SEED=1 go run ./cmd/server
 ```
 
 In another terminal, check that the server answers.
@@ -17,13 +17,13 @@ curl -fsS http://localhost:8790/health
 # {"status":"ok"}
 ```
 
-The first run creates `jtrax.db`, applies the migrations, and seeds a fresh local database with demo accounts and school records. For a local admin sign-in, use `admin@jca.ac.th` and `jtrax-dev-1234`.
+The first run creates `jtrax.db`, applies the migrations, and, because of `JTRAX_SEED=1`, fills the empty database with demo accounts and school records. For a local admin sign-in, use `admin@jca.ac.th` and `jtrax-dev-1234`. Without `JTRAX_SEED=1` the database starts with no accounts.
 
 | Setting | How the server uses it |
 | --- | --- |
 | `PORT` | Defaults to `8080`. The local web and admin apps expect `8790` unless their `JTRAX_API_URL` points elsewhere. |
 | `DATABASE_URL`, `JTRAX_DB` | The first nonempty value selects the database, in that order. The fallback is `jtrax.db` in the working directory. |
-| `JTRAX_SEED`, `JTRAX_SEED_PASSWORD` | Seeding demo accounts on a remote libSQL database requires `JTRAX_SEED=1` and an explicit password. Existing accounts cause the demo seed to skip. |
+| `JTRAX_SEED`, `JTRAX_SEED_PASSWORD` | The demo seed runs only with `JTRAX_SEED=1`, for a local file and a remote database alike. A remote libSQL database also needs an explicit password; a local file falls back to the published development password. Existing accounts cause the demo seed to skip. |
 | `ALLOWED_ORIGINS` | Comma-separated browser origins. Defaults to `http://localhost:3000` and `http://localhost:3001`. |
 
 The server reads its process environment. For optional integrations, choose the settings you need from [.env.example](.env.example) and export them in the shell or set them in the process manager before startup.

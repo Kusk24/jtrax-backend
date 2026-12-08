@@ -19,8 +19,14 @@ func TestSeedConfig(t *testing.T) {
 		wantErr  bool
 	}{
 		{
-			name:    "local database seeds itself with the dev password",
+			name:    "local database does not seed without the opt-in flag",
 			dsn:     "jtrax.db",
+			wantRun: false,
+		},
+		{
+			name:    "local database seeds with the dev password when opted in",
+			dsn:     "jtrax.db",
+			flag:    "1",
 			wantRun: true,
 			wantPw:  db.DevPassword,
 		},
@@ -46,14 +52,22 @@ func TestSeedConfig(t *testing.T) {
 		{
 			name:     "local database honours an explicit password too",
 			dsn:      "jtrax.db",
+			flag:     "1",
 			password: "a-real-secret",
 			wantRun:  true,
 			wantPw:   "a-real-secret",
 		},
 		{
+			name:     "a password alone does not opt in",
+			dsn:      "jtrax.db",
+			password: "a-real-secret",
+			wantRun:  false,
+		},
+		{
 			name:    "https dsn counts as remote",
 			dsn:     "https://jtrax-demo.turso.io",
-			wantRun: false,
+			flag:    "1",
+			wantErr: true,
 		},
 	}
 
